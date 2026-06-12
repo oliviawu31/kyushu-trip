@@ -87,6 +87,9 @@
   .btn{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:700;
        border-radius:10px;padding:9px;border:1.5px solid var(--line);color:var(--ink);background:#fff}
   .btn.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .book-row{display:flex;gap:8px;margin-top:8px}
+  .btn.book{background:#003580;color:#fff;border-color:#003580}
+  .btn.site{background:#fff;color:#003580;border-color:#bcd0e6}
   .warn{background:#fff6f3;border:1px solid #f3cabd;border-radius:12px;padding:11px 13px;
         font-size:12.5px;color:#9a3b22;line-height:1.6;margin-top:12px}
   /* Footer */
@@ -145,24 +148,24 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const DAYS = [
-  { d:1, color:getCSS('--d1'), title:"北九州機場 → 由布院 → 黑川溫泉", date:"9/10（四）",
+  { d:1, color:getCSS('--d1'), title:"北九州機場 → 由布院（宿）", date:"9/10（四）",
     stops:[
       {n:"北九州機場（取車）", t:"07:00", lat:33.8390089, lng:131.033516, note:"7G800 06:20 抵達。出關＋取車約 40–60 分。紅眼航班，開車請輪流、小心。"},
       {n:"由布院（金鱗湖・湯之坪）", t:"09:30", lat:33.2666644, lng:131.3690272, note:"早上人潮少。金鱗湖散步、湯之坪橫丁吃早午餐、逆君老舍咖啡。"},
-      {n:"黑川溫泉 山河旅館", t:"14:30", lat:33.0790366, lng:131.1321702, bed:true, note:"提早 check in 補眠！隱密溪畔老牌旅館，多個貸切露天風呂，適合兩人。"},
+      {n:"ペンションゆふいん（住一晚）", t:"16:00", lat:33.2597676, lng:131.3573686, bed:true, book:"https://www.booking.com/hotel/jp/pension-yufuin.html", site:"https://yufuin.info/", note:"☎ +81 977-85-3311｜★4.4。親切老夫婦經營、室內＋露天溫泉、走路 5 分到主街。雙人約 ¥9,900 起、預算內好選擇，停車先問清楚。"},
     ]},
   { d:2, color:getCSS('--d2'), title:"大觀峰 → 阿蘇中岳火口 → 草千里 → 別府", date:"9/11（五）",
     stops:[
-      {n:"大觀峰", t:"09:30", lat:32.9963701, lng:131.0673096, note:"阿蘇外輪山最佳展望台，看「阿蘇五岳」像睡佛。離黑川約 30 分。"},
+      {n:"大觀峰", t:"09:30", lat:32.9963701, lng:131.0673096, note:"阿蘇外輪山最佳展望台，看「阿蘇五岳」像睡佛。離由布院約 1 小時。"},
       {n:"阿蘇中岳火口", t:"10:45", lat:32.884907, lng:131.0849344, note:"⚠️ 出發前查官網火山氣體狀況，濃度高會封閉；有呼吸道問題者勿近。"},
       {n:"草千里ヶ浜", t:"12:15", lat:32.8818249, lng:131.0533279, note:"火山草原放牧馬，可騎馬。火山博物館旁午餐（阿蘇紅牛丼）。停車 500 円。"},
-      {n:"別府 晴海荘", t:"16:30", lat:33.280982, lng:131.507368, bed:true, note:"北浜海濱、近別府站，連住 2 晚當基地。海景私人風呂、有停車場。"},
+      {n:"別府 Hotel Aile（連住2晚）", t:"16:30", lat:33.2794401, lng:131.5068626, bed:true, book:"https://www.booking.com/hotel/jp/aile-beppu.html", site:"https://www.hotel-aile.jp/", note:"☎ +81 977-21-7272｜★4.1。屋頂天然溫泉露天風呂、免費停車、近北浜步行 7 分。連住 2 晚當基地。週六房價可能略高，可比官網「最低價保證」。"},
     ]},
   { d:3, color:getCSS('--d3'), title:"別府地獄巡禮 ＋ 鶴見岳纜車", date:"9/12（六）",
     stops:[
       {n:"海地獄（地獄巡禮）", t:"09:00", lat:33.3168115, lng:131.4687384, note:"鈷藍色高溫溫泉池，8:00 開門、人少。可順遊血之池、竈門地獄，買溫泉蛋。"},
       {n:"別府纜車（鶴見岳）", t:"13:30", lat:33.2779012, lng:131.4487593, note:"上鶴見岳山頂眩望別府灣。購票前可問能見度。中午可在鐵輪吃「地獄蒸し」。"},
-      {n:"別府 晴海荘", t:"16:30", lat:33.280982, lng:131.507368, bed:true, note:"同一間連住，不用打包。傍晚可逛市區吃關鬼、冷麵。"},
+      {n:"別府 Hotel Aile", t:"16:30", lat:33.2794401, lng:131.5068626, bed:true, book:"https://www.booking.com/hotel/jp/aile-beppu.html", site:"https://www.hotel-aile.jp/", note:"同一間連住，不用打包。傍晚可逛市區吃關鬼、冷麵。"},
     ]},
   { d:4, color:getCSS('--d4'), title:"別府 → 門司港 → 小倉 → 北九州機場", date:"9/13（日）",
     stops:[
@@ -229,6 +232,10 @@ DAYS.forEach(day=>{
           <a class="btn go" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a>
           <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener">看地點</a>
         </div>
+        ${s.book?`<div class="book-row">
+          <a class="btn book" href="${s.book}" target="_blank" rel="noopener">Booking 訂房</a>
+          ${s.site?`<a class="btn site" href="${s.site}" target="_blank" rel="noopener">官網（比價）</a>`:''}
+        </div>`:''}
       </div></div>`;
   });
   sec.innerHTML = html;
