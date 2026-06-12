@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九州四日自駕 · 星悅航空版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b212e; --muted:#5d6675; --line:#e7e2da; --paper:#f7f4ef; --card:#ffffff;
+    --d1:#0f9b8e; --d2:#d8472b; --d3:#2f6db0; --d4:#cf942a;
+    --shadow:0 1px 2px rgba(27,33,46,.06),0 6px 20px rgba(27,33,46,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC",system-ui,sans-serif;
+    color:var(--ink); background:var(--paper);
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;background:var(--paper)}
+  /* Header */
+  header{
+    background:
+      radial-gradient(120% 140% at 85% -20%, rgba(216,71,43,.42), transparent 55%),
+      linear-gradient(150deg,#222a3b 0%,#161c28 100%);
+    color:#fff;padding:22px 20px 18px;
+  }
+  .kick{font-size:12px;letter-spacing:.28em;color:#e7b9ad;font-weight:700;margin:0 0 6px}
+  h1{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;
+     font-size:26px;line-height:1.25;margin:0 0 4px;letter-spacing:.01em}
+  .sub{font-size:13px;color:#c7ccd6;margin:0}
+  /* Flight banner */
+  .flights{display:flex;gap:10px;margin-top:16px}
+  .fl{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+      border-radius:12px;padding:10px 12px}
+  .fl .lab{font-size:11px;letter-spacing:.12em;color:#e7b9ad;font-weight:700;margin-bottom:3px}
+  .fl .rt{font-size:13px;font-weight:700;color:#fff}
+  .fl .tm{font-family:"Zen Kaku Gothic New",sans-serif;font-size:17px;font-weight:700;margin-top:2px}
+  .fl .tm small{font-size:11px;color:#aab2bf;font-weight:500}
+  /* Map */
+  #map{height:46vh;min-height:320px;width:100%;z-index:0;background:#dfe6e9}
+  .maphint{font-size:11.5px;color:var(--muted);text-align:center;padding:7px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  /* Day chips */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#fff;
+         border-bottom:1px solid var(--line);position:sticky;top:0;z-index:500}
+  .chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;
+        padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);
+        display:flex;align-items:center;gap:7px;transition:.15s;font-family:inherit}
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .chip[data-on="1"]{color:#fff;border-color:transparent}
+  .chip[data-d="1"][data-on="1"]{background:var(--d1)}
+  .chip[data-d="2"][data-on="1"]{background:var(--d2)}
+  .chip[data-d="3"][data-on="1"]{background:var(--d3)}
+  .chip[data-d="4"][data-on="1"]{background:var(--d4)}
+  /* Itinerary */
+  main{padding:6px 16px 28px}
+  .day{margin-top:20px}
+  .dayhead{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+  .daynum{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:15px;
+          color:#fff;border-radius:8px;padding:3px 9px;line-height:1.3}
+  .d1 .daynum{background:var(--d1)} .d2 .daynum{background:var(--d2)}
+  .d3 .daynum{background:var(--d3)} .d4 .daynum{background:var(--d4)}
+  .daytitle{font-weight:700;font-size:16px}
+  .daydate{font-size:12.5px;color:var(--muted);font-weight:500}
+  .stop{display:flex;gap:13px;position:relative;padding-bottom:4px}
+  .rail{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+  .pin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+       color:#fff;font-weight:700;font-size:14px;font-family:"Zen Kaku Gothic New",sans-serif;flex:0 0 auto}
+  .d1 .pin{background:var(--d1)} .d2 .pin{background:var(--d2)}
+  .d3 .pin{background:var(--d3)} .d4 .pin{background:var(--d4)}
+  .pin.bed{font-size:15px}
+  .thread{width:2px;flex:1;background:var(--line);margin:3px 0;min-height:14px}
+  .stop:last-child .thread{display:none}
+  .body{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+  .body:active{transform:scale(.99)}
+  .time{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  .name{font-weight:700;font-size:16px;margin:2px 0 4px}
+  .note{font-size:13px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--ink);
+       border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+  .acts{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:700;
+       border-radius:10px;padding:9px;border:1.5px solid var(--line);color:var(--ink);background:#fff}
+  .btn.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .warn{background:#fff6f3;border:1px solid #f3cabd;border-radius:12px;padding:11px 13px;
+        font-size:12.5px;color:#9a3b22;line-height:1.6;margin-top:12px}
+  /* Footer */
+  footer{padding:20px 16px 40px;color:var(--muted);font-size:12px;line-height:1.7;border-top:1px solid var(--line);margin-top:24px}
+  footer b{color:var(--ink)}
+  .leaflet-popup-content{font-family:"Noto Sans TC",sans-serif;margin:11px 13px}
+  .pop-t{font-weight:700;font-size:14px;margin-bottom:3px}
+  .pop-n{font-size:12px;color:#5d6675;line-height:1.5;margin-bottom:8px}
+  .pop-go{display:inline-block;text-decoration:none;background:#1b212e;color:#fff;
+          font-size:12px;font-weight:700;border-radius:8px;padding:6px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kick">KYUSHU · SELF-DRIVE · 4 DAYS</p>
+    <h1>九州四日自駕<br>阿蘇火山 × 溫泉之旅</h1>
+    <p class="sub">2026 / 9 / 10（四）– 9 / 13（日）· 2人 · 星悅航空 北九州進出</p>
+    <div class="flights">
+      <div class="fl">
+        <div class="lab">去程 7G800</div>
+        <div class="rt">桃園 → 北九州</div>
+        <div class="tm">03:00 <small>→ 06:20</small></div>
+      </div>
+      <div class="fl">
+        <div class="lab">回程 7G801</div>
+        <div class="rt">北九州 → 桃園</div>
+        <div class="tm">23:40 <small>→ 01:10⁺¹</small></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="map"></div>
+  <div class="maphint">點地圖上的標記看說明與導航 · 下方卡片可點，地圖會跳到該地點</div>
+
+  <div class="chips" id="chips">
+    <div class="chip" data-d="1" data-on="1"><span class="dot" style="background:var(--d1)"></span>Day1 溫泉</div>
+    <div class="chip" data-d="2" data-on="1"><span class="dot" style="background:var(--d2)"></span>Day2 阿蘇</div>
+    <div class="chip" data-d="3" data-on="1"><span class="dot" style="background:var(--d3)"></span>Day3 別府</div>
+    <div class="chip" data-d="4" data-on="1"><span class="dot" style="background:var(--d4)"></span>Day4 門司港</div>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    <b>自駕提醒</b><br>
+    · 台灣駕駛須帶「駕照日文譯本」＋正本駕照＋護照。<br>
+    · Day1 約 7:00 取車、Day4 約 20:00 還車，訂車請註明清晨取／深夜還。<br>
+    · 阿蘇中岳火口出發前務必查火山氣體狀況（濃度高會封閉）。<br>
+    · 9 月為颱風季，出發前再確認航班與天氣。<br>
+    · 旦過市場週日公休，Day4 改逛小倉城周邊商店街。<br><br>
+    路線為示意連線，實際請以各點「導航」按鈕的 Google 地圖為準。
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const DAYS = [
+  { d:1, color:getCSS('--d1'), title:"北九州機場 → 由布院 → 黑川溫泉", date:"9/10（四）",
+    stops:[
+      {n:"北九州機場（取車）", t:"07:00", lat:33.8390089, lng:131.033516, note:"7G800 06:20 抵達。出關＋取車約 40–60 分。紅眼航班，開車請輪流、小心。"},
+      {n:"由布院（金鱗湖・湯之坪）", t:"09:30", lat:33.2666644, lng:131.3690272, note:"早上人潮少。金鱗湖散步、湯之坪橫丁吃早午餐、逆君老舍咖啡。"},
+      {n:"黑川溫泉 山河旅館", t:"14:30", lat:33.0790366, lng:131.1321702, bed:true, note:"提早 check in 補眠！隱密溪畔老牌旅館，多個貸切露天風呂，適合兩人。"},
+    ]},
+  { d:2, color:getCSS('--d2'), title:"大觀峰 → 阿蘇中岳火口 → 草千里 → 別府", date:"9/11（五）",
+    stops:[
+      {n:"大觀峰", t:"09:30", lat:32.9963701, lng:131.0673096, note:"阿蘇外輪山最佳展望台，看「阿蘇五岳」像睡佛。離黑川約 30 分。"},
+      {n:"阿蘇中岳火口", t:"10:45", lat:32.884907, lng:131.0849344, note:"⚠️ 出發前查官網火山氣體狀況，濃度高會封閉；有呼吸道問題者勿近。"},
+      {n:"草千里ヶ浜", t:"12:15", lat:32.8818249, lng:131.0533279, note:"火山草原放牧馬，可騎馬。火山博物館旁午餐（阿蘇紅牛丼）。停車 500 円。"},
+      {n:"別府 晴海荘", t:"16:30", lat:33.280982, lng:131.507368, bed:true, note:"北浜海濱、近別府站，連住 2 晚當基地。海景私人風呂、有停車場。"},
+    ]},
+  { d:3, color:getCSS('--d3'), title:"別府地獄巡禮 ＋ 鶴見岳纜車", date:"9/12（六）",
+    stops:[
+      {n:"海地獄（地獄巡禮）", t:"09:00", lat:33.3168115, lng:131.4687384, note:"鈷藍色高溫溫泉池，8:00 開門、人少。可順遊血之池、竈門地獄，買溫泉蛋。"},
+      {n:"別府纜車（鶴見岳）", t:"13:30", lat:33.2779012, lng:131.4487593, note:"上鶴見岳山頂眩望別府灣。購票前可問能見度。中午可在鐵輪吃「地獄蒸し」。"},
+      {n:"別府 晴海荘", t:"16:30", lat:33.280982, lng:131.507368, bed:true, note:"同一間連住，不用打包。傍晚可逛市區吃關鬼、冷麵。"},
+    ]},
+  { d:4, color:getCSS('--d4'), title:"別府 → 門司港 → 小倉 → 北九州機場", date:"9/13（日）",
+    stops:[
+      {n:"門司港懷舊區", t:"10:30", lat:33.9462036, lng:130.9630099, note:"關門海峽港邊紅磚洋樓、JR 門司港站。名物「燒咖哩」當午餐。離別府約 1.5 小時。"},
+      {n:"小倉城 ＋ 商店街", t:"13:30", lat:33.8844357, lng:130.8742541, note:"小倉城、八坂神社。周邊魚町銀天街吃晚餐。（旦過市場週日公休）"},
+      {n:"北九州機場（還車・夜航）", t:"20:30", lat:33.8390089, lng:131.033516, note:"小倉到機場約 30–40 分。7G801 23:40 起飛，建議 21:30–22:00 前抵達報到。"},
+    ]},
+];
+
+function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function navUrl(s){return `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;}
+
+const map = L.map('map',{scrollWheelZoom:false}).setView([33.45,131.15],8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:18, attribution:'© OpenStreetMap'
+}).addTo(map);
+
+const layers = {};   // day -> {markers:[], line}
+const markerById = {};
+const allLatLng = [];
+
+DAYS.forEach(day=>{
+  const grp = L.layerGroup().addTo(map);
+  const pts = [];
+  day.stops.forEach((s,i)=>{
+    pts.push([s.lat,s.lng]); allLatLng.push([s.lat,s.lng]);
+    const label = s.bed ? '🛏' : (i+1);
+    const icon = L.divIcon({className:'',html:
+      `<div style="width:30px;height:30px;border-radius:50%;background:${day.color};
+        color:#fff;display:flex;align-items:center;justify-content:center;
+        font-weight:700;font-size:14px;border:2.5px solid #fff;
+        box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:'Zen Kaku Gothic New',sans-serif">${label}</div>`,
+      iconSize:[30,30], iconAnchor:[15,15]});
+    const m = L.marker([s.lat,s.lng],{icon}).addTo(grp);
+    m.bindPopup(`<div class="pop-t">${s.n}</div>
+      <div class="pop-n">${s.t}　${s.note}</div>
+      <a class="pop-go" href="${navUrl(s)}" target="_blank" rel="noopener">在 Google 地圖導航 ›</a>`);
+    markerById[`${day.d}-${i}`]=m;
+  });
+  const line = L.polyline(pts,{color:day.color,weight:3,opacity:.65,dashArray:'7,8'}).addTo(grp);
+  layers[day.d]={grp,line};
+});
+
+map.fitBounds(allLatLng,{padding:[40,40]});
+
+// Build itinerary list
+const list = document.getElementById('list');
+DAYS.forEach(day=>{
+  const sec = document.createElement('section');
+  sec.className = `day d${day.d}`; sec.dataset.d = day.d;
+  let html = `<div class="dayhead">
+      <span class="daynum">DAY ${day.d}</span>
+      <div><div class="daytitle">${day.title}</div>
+      <div class="daydate">${day.date}</div></div></div>`;
+  day.stops.forEach((s,i)=>{
+    const label = s.bed ? '🛏' : (i+1);
+    html += `<div class="stop">
+      <div class="rail"><div class="pin ${s.bed?'bed':''}">${label}</div><div class="thread"></div></div>
+      <div class="body" data-id="${day.d}-${i}">
+        <div class="time">${s.t}${s.bed?'<span class="tag">住宿</span>':''}</div>
+        <div class="name">${s.n}</div>
+        <div class="note">${s.note}</div>
+        <div class="acts">
+          <a class="btn go" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener">看地點</a>
+        </div>
+      </div></div>`;
+  });
+  sec.innerHTML = html;
+  list.appendChild(sec);
+});
+
+// Card click -> fly to marker + open popup
+document.querySelectorAll('.body').forEach(el=>{
+  el.addEventListener('click',e=>{
+    if(e.target.closest('a')) return;
+    const m = markerById[el.dataset.id];
+    if(m){ map.flyTo(m.getLatLng(),12,{duration:.6}); setTimeout(()=>m.openPopup(),350);
+      document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'}); }
+  });
+});
+
+// Day chips toggle
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    const d = chip.dataset.d;
+    const on = chip.dataset.on==="1" ? "0":"1";
+    chip.dataset.on = on;
+    const lay = layers[d];
+    if(on==="1"){ lay.grp.addTo(map);} else { map.removeLayer(lay.grp);}
+    document.querySelector(`.day[data-d="${d}"]`).style.display = on==="1"?"":"none";
+  });
+});
+</script>
+</body>
+</html>
